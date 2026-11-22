@@ -1,72 +1,81 @@
-# Air Draw Canvas – Hand Gesture Drawing App
+# Air Draw Canvas — hand-gesture drawing
 
-**Creator:** Monish
+Turn a webcam into an invisible paintbrush. Point your index finger and draw in the air; the stroke appears in real time on a digital canvas beside the camera feed.
 
-Air Draw Canvas turns your webcam into an invisible paintbrush. Wave your hand in mid-air and watch smooth digital ink appear in real time, powered by OpenCV for video capture and MediaPipe Hands for landmark tracking.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-video-5C3EE8?logo=opencv&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Hands-0097A7)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
-- Real-time hand landmark detection with finger skeleton overlays
-- Gesture-controlled drawing: point to draw, make a fist to pause, show an open palm to clear
-- Smooth, anti-aliased strokes and a live cursor indicator for precise control
-- Dual-window display: augmented webcam feed plus a dedicated canvas view
-- Graceful handling of webcam availability and keyboard interrupt exits
 
-## Requirements
-- Python 3.10 or newer
-- Webcam or USB camera compatible with OpenCV
-- pip for dependency management
+- Real-time hand landmark detection with a finger-skeleton overlay.
+- Gesture-driven drawing: point to draw, fist to pause, open palm to clear.
+- Smoothed, anti-aliased strokes with a live cursor marker.
+- Two windows: the augmented camera feed and a clean canvas you can keep drawing on.
+- Graceful handling of a missing camera and `Ctrl+C` exits.
 
-## Installation
-```bash
-python -m venv .venv
-.venv\Scripts\activate  # On macOS/Linux use: source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+## Gesture map
 
-## Run the App
-```bash
-python main.py
-```
-Press `q` in the Air Canvas window to exit.
-
-## Gesture Mapping
 | Gesture | How | Action |
 | --- | --- | --- |
-| Draw | Extend the index finger while folding the rest | Paint continuous strokes |
-| Pause | Form a fist (all fingers folded) | Lift the digital pen without clearing the canvas |
-| Clear | Display an open palm (all fingers extended) | Reset the canvas to start over |
+| **Draw** | Index finger extended, others folded | Paint continuous strokes |
+| **Pause** | Closed fist | Lift the pen without clearing |
+| **Clear** | Open palm, all fingers extended | Reset the canvas |
 
-## Tips & Troubleshooting
-- Ensure good, even lighting so MediaPipe can detect landmarks reliably.
-- If the wrong gesture triggers, keep your hand within the frame and slow down transitions between poses.
-- Strokes follow the index finger tip; move the whole hand rather than bending only the finger for smoother curves.
-- If the webcam cannot be opened, close other apps that may be using it and rerun `python main.py`.
+## Requirements
 
-## Folder Structure
+- Python 3.10+
+- Webcam
+- `opencv-python`, `mediapipe`, `numpy` (see `requirements.txt`)
+
+## Install and run
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python main.py
 ```
-air-canvas/
-├── main.py              # Application entry point & UI loop
-├── gesture_detector.py  # MediaPipe Hands wrapper + gesture logic
-├── canvas.py            # Canvas class for persistent drawing
-├── utils.py             # Helper utilities for rendering overlays
-├── requirements.txt     # Runtime dependencies
-└── README.md            # Project guide
+
+Press `q` in the canvas window to exit.
+
+## How it works
+
+```text
+webcam frame → MediaPipe Hands → landmark list
+                               → gesture classifier (index extended? fist? palm?)
+                               → Canvas.add_point() when the pen is down
+                               → composite camera + canvas + cursor → windows
 ```
 
-Add your own screenshots or GIFs of the running app directly to this README to showcase results.
+- `gesture_detector.py` wraps MediaPipe and converts landmarks into draw / pause / clear states.
+- `canvas.py` keeps the stroke buffer and blends it over the feed.
+- `utils.py` holds overlay helpers (HUD text, cursor, landmark drawing).
 
-## Fork & Extend the Project
-1. Visit the GitHub repository and click **Fork** to copy it to your account.
-2. Clone your fork locally: `git clone https://github.com/<your-username>/air-draw-canvas.git`.
-3. Add the original project as an upstream remote for easy syncing:
-	```bash
-	git remote add upstream https://github.com/Monish03905/air-draw-canvas.git
-	git fetch upstream
-	git checkout main
-	git merge upstream/main
-	```
-4. Create a feature branch (`git checkout -b feature/new-gesture`), implement changes, and push to your fork.
-5. Open a pull request against `Monish03905/air-draw-canvas` to share improvements.
+## Project structure
 
-Issues and enhancements are welcome—keep the gestures flowing!
+```text
+main.py              Entry point and UI loop
+gesture_detector.py  MediaPipe wrapper + gesture logic
+canvas.py            Persistent canvas and stroke rendering
+utils.py             Drawing helpers
+requirements.txt
+```
+
+## Tips and troubleshooting
+
+- Use even lighting; MediaPipe struggles in backlight or very dark rooms.
+- Keep your whole hand in frame and move the hand, not just the finger, for smoother curves.
+- If the wrong gesture fires, slow down between poses — the classifier needs a clear extension state.
+- If the camera cannot open, close other apps that use it and retry.
+- On very low-end machines, lower the capture resolution in `main.py`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
